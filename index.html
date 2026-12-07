@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przedszkole app prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product mock-up for a school pitch: warm, tidy, credible
+   IDEA a shipped school app in the school website's colours: navy band, amber/red level tabs
+   PICTURE the phone (parent/teacher) or the office panel (admin), open mid-day with live data
+   COLOUR navy #16447A dominant, amber #F1B23C support, red #E42518 accent, sky #2EA3F2 info
+   TYPE Montserrat 400-800
+   LAYOUT laptop: intro left + phone right, admin full width; phone: app fills the screen */
+:root{color-scheme:light dark;--navy:#16447A;--amber:#F1B23C;--red:#E42518;--sky:#2EA3F2;--green:#2f9e5b;--bg:light-dark(#eef3f9,#0b1626);--card:light-dark(#fff,#13233a);--ink:light-dark(#1f2a37,#e8eef6);--mut:light-dark(#5f6a77,#9fb0c4);--line:light-dark(#e3e8ef,#24364f);--soft:light-dark(#f5f8fc,#0f1d31);--hd:light-dark(#16447A,#9cc7f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,"Hiragino Sans","Noto Sans JP","Noto Sans SC",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff}
+.top .in{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.lv{display:flex;font-weight:700;font-size:12px}
+.lv span{padding:4px 9px}
+.seg{display:inline-flex;border:2px solid rgba(255,255,255,.55);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;color:#fff;padding:8px 14px;min-height:44px;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.lsel{min-height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:var(--navy);color:#fff;padding:0 14px;font-weight:700;font-size:16px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,5vw,72px);max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,44px) max(5vw,16px);align-items:start}
+.intro h1{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;color:var(--hd);text-wrap:balance}
+.intro p{max-width:58ch;margin:0 0 14px;font-size:16px}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:18px 0}
+.demo ol{margin:6px 0 0;padding-left:20px}
+.demo li{margin:4px 0}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.phone-col{order:-1;justify-self:center;width:100%;max-width:420px}}
+</style>
+<header class="top"><div class="in">
+  <span class="brand"><span class="lv"><span style="background:var(--amber)">●</span><span style="background:var(--red)">●</span><span style="background:#0d3460">●</span></span>Prototyp · Kindergarten &amp; School App</span>
+  <div class="seg" role="group" aria-label="Role">
+    <button id="r-parent" data-i="parent">Rodzic</button><button id="r-teacher" data-i="teacher">Nauczyciel</button><button id="r-admin" data-i="admin">Administracja</button>
+  </div>
+  <label class="sr" for="lang" style="position:absolute;left:-9999px">Language</label>
+  <select id="lang" class="lsel"></select>
+  <button id="tourBtn" class="tbtn" data-i="tourBtn">▶ Pilotaż krok po kroku</button>
+</div></header>
+<style>
+.tbtn{min-height:44px;border:0;border-radius:999px;background:var(--amber);color:#16447A;font-weight:800;padding:0 16px;font-size:14px}
+.tour{position:fixed;right:16px;bottom:16px;width:min(390px,calc(100% - 32px));background:var(--card);color:var(--ink);border:3px solid var(--amber);border-radius:18px;padding:14px 16px 16px;box-shadow:0 20px 50px -20px rgba(10,30,60,.6);z-index:20}
+.tour[hidden]{display:none}
+.tour .k{font-size:12.5px;font-weight:700;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.tour .k button{border:0;background:var(--soft);border-radius:10px;width:36px;height:36px;font-size:18px}
+.tour h3{margin:4px 0 6px;font-size:18px;line-height:1.2;color:var(--hd)}
+.tour p{margin:0 0 6px;font-size:14px}
+.tour .do{font-size:13.5px;font-weight:700;color:var(--red)}
+.tour .nav{display:flex;gap:8px;margin-top:10px}
+.tour .nav button{flex:1;min-height:44px;border-radius:12px;font-weight:800;border:2px solid var(--navy);background:var(--card)}
+.tour .nav .nx{background:var(--navy);color:#fff}
+.tour .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.tour .bar i{display:block;height:100%;background:var(--amber)}
+body.touring .wrap,body.touring .adm{padding-bottom:300px}
+@media(max-width:600px){.tour{left:8px;right:8px;bottom:8px;width:auto;padding:12px}.tour p{font-size:13.5px}}
+</style>
+
+<main class="wrap" id="appview">
+<section class="intro">
+  <h1 data-i="h1">Cały dzień dziecka w jednej aplikacji</h1>
+  <p data-i="lead"></p>
+  <div class="demo"><b data-i="demoT">Scenariusz pokazu</b><ol><li data-i="d1"></li><li data-i="d2"></li><li data-i="d3"></li><li data-i="d4"></li></ol></div>
+  <p class="note" data-i="note"></p>
+</section>
+
+<style>
+.phone{background:#0e1520;border-radius:44px;padding:12px;box-shadow:0 30px 60px -30px rgba(10,30,60,.55)}
+.scr{background:var(--soft);border-radius:34px;height:min(800px,calc(100svh - 120px));min-height:640px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sb{display:flex;justify-content:space-between;padding:10px 24px 4px;font-size:12px;font-weight:700;background:var(--navy);color:#fff}
+.ah{background:var(--navy);color:#fff;padding:6px 18px 16px;display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--amber);display:grid;place-items:center;font-weight:800;color:var(--navy);flex:none}
+.ah h2{margin:0;font-size:18px;line-height:1.15}
+.ah small{opacity:.85;font-size:12.5px}
+.bell{margin-left:auto;position:relative;background:rgba(255,255,255,.12);border:0;border-radius:12px;width:44px;height:44px;color:#fff;flex:none}
+.bell i{position:absolute;top:5px;right:5px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.body{flex:1;overflow-y:auto;padding:14px 14px 20px}
+.tabs{display:grid;background:var(--card);border-top:1px solid var(--line);padding:6px 4px 14px}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:52px;padding:4px 2px;line-height:1.2}
+.tabs button[aria-current=page]{color:var(--hd)}
+.tabs svg{width:24px;height:24px}
+.c{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.c h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.c h3 small{font-weight:500;color:var(--mut);font-size:12.5px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dy{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;text-align:center;font-size:12px;font-weight:600;min-height:58px}
+.dy b{display:block;font-size:17px}
+.dy.sel{border-color:var(--navy)}
+.dy.ab{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.dy.past{opacity:.5}
+.att{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.att button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.att .on.y{background:var(--green);border-color:var(--green);color:#fff}
+.att .on.n{background:var(--red);border-color:var(--red);color:#fff}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.sch{list-style:none;margin:0;padding:0}
+.sch li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+.sch time{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sch li.now{background:color-mix(in srgb,var(--amber) 25%,var(--card))}
+.sch li.done{color:var(--mut)}
+.lang{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--sky);color:#fff;margin-left:4px}
+.meal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13.5px}
+.meal dt{font-weight:700;white-space:nowrap}
+.meal dd{margin:0}
+.alg{font-size:12px;color:var(--mut)}
+.amt{font-size:26px;font-weight:800;white-space:nowrap}
+.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:color-mix(in srgb,var(--green) 18%,var(--card));color:var(--green)}
+.st.due{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}
+.btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;margin-top:10px;padding:0 16px}
+.btn.alt{background:var(--navy)}
+.btn:disabled{opacity:.6}
+.rows{font-size:13.5px}
+.rows div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rows span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ph{border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--line);aspect-ratio:1;position:relative}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:11.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));text-align:left}
+.nt{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.nt i{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.nt small{display:block;color:var(--mut)}
+.ann{border-left:4px solid var(--amber);padding:2px 0 2px 12px;margin:6px 0 14px}
+.ann b{display:block;font-size:15px}
+.ann small{color:var(--mut);font-size:12px}
+.ann p{margin:4px 0 0;font-size:14px}
+.kid{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.kid .av{width:38px;height:38px;font-size:13px}
+.kid button{min-height:40px;min-width:92px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:12.5px}
+.kid button.in{background:var(--green);border-color:var(--green);color:#fff}
+.kid .abs{font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:12px;font-size:12.5px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
+.sum b{display:block;font-size:22px}
+label.fl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input[type=text],textarea,select.f{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--card)}
+textarea{min-height:110px;resize:vertical}
+.sheet{position:absolute;inset:0;background:rgba(5,15,30,.55);display:none;align-items:flex-end;z-index:5}
+.sheet.open{display:flex}
+.sheet .pn{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px;max-height:85%;overflow-y:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet h3{margin:0 0 10px}
+.x{float:right;border:0;background:var(--soft);border-radius:10px;width:40px;height:40px;font-size:18px}
+.big{border-radius:14px;overflow:hidden;margin-bottom:8px}
+.toast{position:absolute;left:14px;right:14px;top:96px;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:600;z-index:6;display:none}
+@media(max-width:860px){.phone{border-radius:0;padding:0;background:none;box-shadow:none}.scr{border-radius:22px;height:min(760px,calc(100svh - 110px))}}
+</style>
+<section class="phone-col" aria-label="App">
+ <div class="phone"><div class="scr" id="scr">
+  <div class="sb"><span id="clock">9:41</span><span>5G ▪▪▪</span></div>
+  <div class="ah" id="ah"></div>
+  <div class="body" id="body"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="sheet" id="sheet"><div class="pn" id="pn"></div></div>
+  <div class="toast" id="toast"></div>
+ </div></div>
+</section>
+</main>
+
+<style>
+.adm{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 48px;display:none}
+.adm h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 4px;color:var(--hd)}
+.adm .sub{color:var(--mut);margin:0 0 18px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:16px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .hl{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kpi small{display:block;font-size:12.5px;opacity:.85}
+.g2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:19px;margin:0 0 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.panel h2 small{font-size:13px;color:var(--mut);font-weight:500}
+.cr{display:grid;grid-template-columns:minmax(7em,9em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cr .lb b{display:block}
+.cr .lb small{color:var(--mut);font-size:12px}
+.bar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.cr .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--mut);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;min-height:36px;font-size:13px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.prev{background:var(--soft);border-radius:12px;padding:12px 14px;min-height:80px}
+.prev b{display:block}
+.prev p{margin:6px 0 0;white-space:pre-wrap}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.cr{grid-template-columns:minmax(0,1fr) auto}.cr .bar{grid-column:1/-1;grid-row:2}}
+.atoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;display:none;z-index:9;max-width:90vw}
+</style>
+<section class="adm" id="adm"></section>
+<div class="atoast" id="atoast"></div>
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+<style>
+.anav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.anav button{min-height:44px;border-radius:999px;border:2px solid var(--navy);background:var(--card);padding:0 16px;font-weight:700}
+.anav button[aria-pressed=true]{background:var(--navy);color:#fff}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.badge.no{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}
+.badge.ok{background:color-mix(in srgb,var(--green) 16%,var(--card));color:var(--green)}
+.mail{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.mail .mh{padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.mail .mh b{display:block;font-size:15px}
+.mail .mb{padding:16px 14px;font-size:14px}
+.mail .mb .btn{display:block;text-align:center}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lgrid button{min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:13px}
+.lgrid button[aria-pressed=true]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 10%,var(--card))}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.sw button{min-width:64px;min-height:40px;border-radius:999px;border:0;font-weight:800;background:var(--line)}
+.sw button[aria-pressed=true]{background:var(--green);color:#fff}
+.wk{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:13.5px;padding:4px 0}
+.wk .bar{height:14px;border-radius:5px;background:var(--line);overflow:hidden}
+.wk .bar i{display:block;height:100%;background:var(--green)}
+.wk span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.smp{font-size:12.5px;color:var(--mut);margin:0 0 12px}
+</style>
+
+<script>
+{
+const LANGS=[["pl","Polski","pl-PL"],["en","English","en-GB"],["de","Deutsch","de-DE"],["fr","Français","fr-FR"],["es","Español","es-ES"],["it","Italiano","it-IT"],["pt","Português","pt-PT"],["uk","Українська","uk-UA"],["ja","日本語","ja-JP"],["zh","中文","zh-CN"]];
+const D={
+parent:["Rodzic","Parent","Eltern","Parent","Familia","Genitore","Pais","Батьки","保護者","家长"],
+teacher:["Nauczyciel","Teacher","Lehrkraft","Enseignant","Docente","Insegnante","Professor","Вихователь","先生","老师"],
+admin:["Administracja","Admin","Verwaltung","Administration","Administración","Segreteria","Secretaria","Адміністрація","事務局","管理员"],
+h1:["Cały dzień dziecka w jednej aplikacji","A child's whole day in one app","Der ganze Tag Ihres Kindes in einer App","Toute la journée de l'enfant dans une seule appli","Todo el día del niño en una sola app","Tutta la giornata del bambino in un'unica app","Todo o dia da criança numa só app","Увесь день дитини в одному застосунку","お子さまの一日をひとつのアプリで","孩子的一天，尽在一个应用"],
+lead:["Rodzice, nauczyciele i administracja w jednym systemie: obecność, plan dnia, jadłospis, opłaty, zdjęcia i ogłoszenia w 10 językach.","Parents, teachers and the office in one system: attendance, daily plan, menu, fees, photos and announcements in 10 languages.","Eltern, Lehrkräfte und Verwaltung in einem System: Anwesenheit, Tagesablauf, Speiseplan, Gebühren, Fotos und Mitteilungen in 10 Sprachen.","Parents, enseignants et administration dans un seul système : présence, programme, menu, paiements, photos et annonces en 10 langues.","Familias, docentes y administración en un solo sistema: asistencia, plan del día, menú, pagos, fotos y avisos en 10 idiomas.","Genitori, insegnanti e segreteria in un unico sistema: presenze, programma, menù, pagamenti, foto e avvisi in 10 lingue.","Pais, professores e secretaria num só sistema: presença, rotina, ementa, pagamentos, fotos e avisos em 10 idiomas.","Батьки, вихователі й адміністрація в одній системі: присутність, розклад, меню, оплати, фото й оголошення 10 мовами.","保護者・先生・事務局をひとつに：出欠、一日の流れ、献立、支払い、写真、お知らせを10言語で。","家长、老师和行政在同一系统：出勤、日程、菜单、缴费、照片和通知，支持10种语言。"],
+demoT:["Scenariusz pokazu (5 minut)","Demo script (5 minutes)","Demo-Ablauf (5 Minuten)","Scénario de démo (5 minutes)","Guion de la demo (5 minutos)","Scaletta della demo (5 minuti)","Guião da demo (5 minutos)","Сценарій показу (5 хвилин)","デモの流れ（5分）","演示流程（5分钟）"],
+d1:["Rodzic zgłasza nieobecność → w Administracji spada liczba obiadów do zamówienia.","A parent reports an absence → the office's lunch order count drops.","Eltern melden ab → in der Verwaltung sinkt die Zahl der Mittagessen.","Un parent signale une absence → le nombre de repas à commander baisse.","La familia avisa una ausencia → baja el número de comidas a pedir.","Il genitore segnala un'assenza → scende il numero di pasti da ordinare.","Os pais avisam uma falta → baixa o número de almoços a encomendar.","Батьки повідомляють про відсутність → в Адміністрації менше обідів до замовлення.","保護者が欠席連絡 → 事務局の給食発注数が減る。","家长报缺席 → 管理端需订午餐数减少。"],
+d2:["Nauczyciel dodaje zdjęcie → rodzic dostaje powiadomienie.","The teacher adds a photo → the parent gets a notification.","Die Lehrkraft lädt ein Foto hoch → die Eltern werden benachrichtigt.","L'enseignant ajoute une photo → le parent reçoit une notification.","La docente sube una foto → la familia recibe un aviso.","L'insegnante aggiunge una foto → il genitore riceve una notifica.","O professor adiciona uma foto → os pais recebem uma notificação.","Вихователь додає фото → батьки отримують сповіщення.","先生が写真を追加 → 保護者に通知が届く。","老师上传照片 → 家长收到通知。"],
+d3:["Administracja pisze ogłoszenie po polsku → tłumaczy na 10 języków → rodzic czyta je w swoim języku.","The office writes an announcement in Polish → translates it into 10 languages → each parent reads it in their own.","Die Verwaltung schreibt auf Polnisch → Übersetzung in 10 Sprachen → Eltern lesen in ihrer Sprache.","L'administration écrit en polonais → traduction en 10 langues → chaque parent lit dans sa langue.","La administración escribe en polaco → se traduce a 10 idiomas → cada familia lo lee en su idioma.","La segreteria scrive in polacco → traduzione in 10 lingue → ogni genitore legge nella sua lingua.","A secretaria escreve em polaco → traduz para 10 idiomas → cada família lê na sua língua.","Адміністрація пише польською → переклад 10 мовами → батьки читають своєю мовою.","事務局がポーランド語で作成 → 10言語に翻訳 → 保護者は自分の言語で読む。","管理员用波兰语撰写 → 翻译成10种语言 → 家长用母语阅读。"],
+d4:["Rodzic płaci BLIK → w Administracji rośnie kwota wpłat i znika zaległość.","A parent pays with BLIK → collected amount rises and the overdue entry disappears.","Eltern zahlen mit BLIK → Eingänge steigen, der Rückstand verschwindet.","Le parent paie avec BLIK → l'encaissé augmente et le retard disparaît.","La familia paga con BLIK → sube lo cobrado y desaparece el atraso.","Il genitore paga con BLIK → l'incassato sale e lo scaduto sparisce.","Os pais pagam com BLIK → o recebido sobe e o atraso desaparece.","Батьки платять BLIK → сума надходжень зростає, борг зникає.","保護者がBLIKで支払う → 入金額が増え、延滞が消える。","家长用BLIK支付 → 已收金额增加，逾期记录消失。"],
+note:["Prototyp koncepcyjny, niezależny projekt — nie jest oficjalną aplikacją szkoły. Plan dnia wg strony przedszkola; pozostałe dane są przykładowe. Zmiany zapisują się tylko w tej przeglądarce.","Concept prototype, independent project — not an official school app. Daily plan per the kindergarten's website; all other data are samples. Changes stay in this browser only.","Konzeptprototyp, unabhängiges Projekt — keine offizielle Schul-App. Tagesablauf laut Website; alle anderen Daten sind Beispiele. Änderungen bleiben nur in diesem Browser.","Prototype conceptuel, projet indépendant — pas une appli officielle de l'école. Programme selon le site ; autres données d'exemple. Modifications gardées dans ce navigateur.","Prototipo conceptual, proyecto independiente — no es una app oficial del colegio. Plan del día según la web; el resto son datos de ejemplo. Los cambios solo quedan en este navegador.","Prototipo concettuale, progetto indipendente — non è un'app ufficiale della scuola. Programma dal sito; altri dati di esempio. Le modifiche restano in questo browser.","Protótipo conceptual, projeto independente — não é uma app oficial da escola. Rotina segundo o site; restantes dados de exemplo. As alterações ficam só neste navegador.","Концептуальний прототип, незалежний проєкт — не офіційний застосунок школи. Розклад за сайтом садка; інші дані — приклад. Зміни зберігаються лише в цьому браузері.","コンセプト試作・独立プロジェクトで、学校の公式アプリではありません。一日の流れは園のサイトより、その他はサンプルです。変更はこのブラウザにのみ保存されます。","概念原型，独立项目，并非学校官方应用。日程来自幼儿园网站，其余为示例数据。更改仅保存在此浏览器中。"],
+today:["Dziś","Today","Heute","Aujourd'hui","Hoy","Oggi","Hoje","Сьогодні","今日","今天"],
+menu:["Menu","Menu","Speiseplan","Menu","Menú","Menù","Ementa","Меню","献立","菜单"],
+pay:["Opłaty","Fees","Gebühren","Paiements","Pagos","Pagamenti","Pagamentos","Оплати","支払い","缴费"],
+photos:["Zdjęcia","Photos","Fotos","Photos","Fotos","Foto","Fotos","Фото","写真","照片"],
+group:["Grupa","Group","Gruppe","Groupe","Grupo","Gruppo","Grupo","Група","クラス","班级"],
+news:["Ogłoszenia","News","Mitteilungen","Annonces","Avisos","Avvisi","Avisos","Оголошення","お知らせ","公告"],
+campus:["Kampus","Campus","Campus","Campus","Campus","Campus","Campus","Кампус","キャンパス","校区"],
+att:["Obecność","Attendance","Anwesenheit","Présence","Asistencia","Presenze","Presença","Присутність","出欠","出勤"],
+will:["Będzie","Attending","Kommt","Présent","Asistirá","Presente","Vai","Буде","出席","到校"],
+wont:["Nie będzie","Absent","Fehlt","Absent","No asistirá","Assente","Não vai","Не буде","欠席","缺席"],
+cut:["Zgłoszenie do 8:00 danego dnia odlicza posiłki z rachunku.","Reporting by 8:00 on the day deducts meals from the bill.","Abmeldung bis 8:00 am selben Tag zieht die Mahlzeiten von der Rechnung ab.","Signalé avant 8h00 le jour même, les repas sont déduits de la facture.","Avisando antes de las 8:00 del mismo día, las comidas se descuentan.","Segnalando entro le 8:00 del giorno stesso, i pasti vengono detratti.","Avisando até às 8:00 do próprio dia, as refeições são descontadas.","Повідомлення до 8:00 того ж дня знімає оплату за харчування.","当日8:00までの連絡で給食費が差し引かれます。","当天8:00前报缺席，餐费将从账单中扣除。"],
+absNote:["Nieobecność zgłoszona · posiłki odliczone","Absence reported · meals deducted","Abwesenheit gemeldet · Mahlzeiten abgezogen","Absence signalée · repas déduits","Ausencia avisada · comidas descontadas","Assenza segnalata · pasti detratti","Falta comunicada · refeições descontadas","Відсутність повідомлено · харчування знято","欠席連絡済み・給食費控除","已报缺席·餐费已扣除"],
+plan:["Plan dnia","Daily plan","Tagesablauf","Programme du jour","Plan del día","Programma del giorno","Rotina do dia","Розклад дня","一日の流れ","一日安排"],
+now:["teraz","now","jetzt","maintenant","ahora","ora","agora","зараз","いま","现在"],
+lot:["Języki dnia","Languages today","Sprachen heute","Langues du jour","Idiomas de hoy","Lingue di oggi","Idiomas do dia","Мови дня","今日の言語","今日语言"],
+br:["Śniadanie","Breakfast","Frühstück","Petit-déjeuner","Desayuno","Colazione","Pequeno-almoço","Сніданок","朝食","早餐"],
+lu:["Obiad","Lunch","Mittagessen","Déjeuner","Comida","Pranzo","Almoço","Обід","昼食","午餐"],
+sn:["Podwieczorek","Snack","Nachmittagssnack","Goûter","Merienda","Merenda","Lanche","Полуденок","おやつ","午点"],
+alg:["Alergeny","Allergens","Allergene","Allergènes","Alérgenos","Allergeni","Alergénios","Алергени","アレルゲン","过敏原"],
+bill:["Posiłki","Meals","Mahlzeiten","Repas","Comidas","Pasti","Refeições","Харчування","給食費","餐费"],
+due:["Do zapłaty","To pay","Offen","À payer","Pendiente","Da pagare","A pagar","До сплати","未払い","待支付"],
+paid:["Opłacone","Paid","Bezahlt","Payé","Pagado","Pagato","Pago","Оплачено","支払済み","已支付"],
+until:["termin","due","fällig","échéance","vence","scadenza","prazo","до","期限","截止"],
+payBtn:["Zapłać BLIK","Pay with BLIK","Mit BLIK zahlen","Payer avec BLIK","Pagar con BLIK","Paga con BLIK","Pagar com BLIK","Сплатити BLIK","BLIKで支払う","用BLIK支付"],
+days:["Dni roboczych","School days","Schultage","Jours d'école","Días lectivos","Giorni di scuola","Dias letivos","Робочих днів","登園日数","上学天数"],
+absD:["Nieobecności","Absences","Abwesenheiten","Absences","Ausencias","Assenze","Faltas","Відсутності","欠席","缺席"],
+rate:["Stawka dzienna","Daily rate","Tagessatz","Tarif journalier","Tarifa diaria","Tariffa giornaliera","Valor diário","Денна ставка","日額","每日费用"],
+hist:["Historia","History","Verlauf","Historique","Historial","Storico","Histórico","Історія","履歴","历史"],
+notif:["Powiadomienia","Notifications","Benachrichtigungen","Notifications","Notificaciones","Notifiche","Notificações","Сповіщення","通知","通知"],
+noPh:["Dziś jeszcze nie ma zdjęć.","No photos yet today.","Heute noch keine Fotos.","Pas encore de photos aujourd'hui.","Aún no hay fotos hoy.","Ancora nessuna foto oggi.","Ainda não há fotos hoje.","Сьогодні ще немає фото.","今日の写真はまだありません。","今天还没有照片。"],
+earlier:["Wcześniej","Earlier","Früher","Plus tôt","Anteriores","Precedenti","Anteriores","Раніше","以前","更早"],
+present:["Obecni","Present","Anwesend","Présents","Presentes","Presenti","Presentes","Присутні","出席","出勤"],
+absent:["Nieobecni","Absent","Abwesend","Absents","Ausentes","Assenti","Ausentes","Відсутні","欠席","缺席"],
+waiting:["Czekamy","Expected","Erwartet","Attendus","Esperados","Attesi","Aguardados","Очікуємо","未登園","待到"],
+checkin:["Przyszedł","Arrived","Angekommen","Arrivé","Llegó","Arrivato","Chegou","Прийшов","登園","已到"],
+isIn:["Jest ✓","In ✓","Da ✓","Là ✓","Aquí ✓","Qui ✓","Aqui ✓","Тут ✓","登園済 ✓","已到 ✓"],
+addPh:["Dodaj zdjęcie","Add photo","Foto hinzufügen","Ajouter une photo","Añadir foto","Aggiungi foto","Adicionar foto","Додати фото","写真を追加","添加照片"],
+caption:["Podpis","Caption","Bildunterschrift","Légende","Pie de foto","Didascalia","Legenda","Підпис","キャプション","说明"],
+pick:["Wybierz zdjęcie","Choose a photo","Foto auswählen","Choisir une photo","Elegir foto","Scegli una foto","Escolher foto","Вибрати фото","写真を選ぶ","选择照片"],
+sample:["Przykładowe","Sample","Beispiel","Exemple","Ejemplo","Esempio","Exemplo","Приклад","サンプル","示例"],
+publish:["Opublikuj","Publish","Veröffentlichen","Publier","Publicar","Pubblica","Publicar","Опублікувати","公開","发布"],
+blik:["Kod BLIK","BLIK code","BLIK-Code","Code BLIK","Código BLIK","Codice BLIK","Código BLIK","Код BLIK","BLIKコード","BLIK码"],
+blikH:["W prototypie każdy 6-cyfrowy kod przejdzie.","Any 6-digit code works in the prototype.","Im Prototyp funktioniert jeder 6-stellige Code.","Dans le prototype, tout code à 6 chiffres fonctionne.","En el prototipo vale cualquier código de 6 dígitos.","Nel prototipo va bene qualsiasi codice di 6 cifre.","No protótipo qualquer código de 6 dígitos funciona.","У прототипі підійде будь-який 6-значний код.","試作版では6桁のどのコードでも通ります。","原型中任意6位数字均可。"],
+confirm:["Potwierdź","Confirm","Bestätigen","Confirmer","Confirmar","Conferma","Confirmar","Підтвердити","確定","确认"],
+okPaid:["Płatność przyjęta. Dziękujemy!","Payment received. Thank you!","Zahlung erhalten. Danke!","Paiement reçu. Merci !","Pago recibido. ¡Gracias!","Pagamento ricevuto. Grazie!","Pagamento recebido. Obrigado!","Оплату отримано. Дякуємо!","お支払いを受け付けました。","已收到付款，谢谢！"],
+posted:["Opublikowano rodzicom.","Published to parents.","An die Eltern veröffentlicht.","Publié aux parents.","Publicado para las familias.","Pubblicato ai genitori.","Publicado para os pais.","Опубліковано батькам.","保護者に公開しました。","已发布给家长。"],
+reason:["Powód","Reason","Grund","Motif","Motivo","Motivo","Motivo","Причина","理由","原因"],
+sick:["Choroba","Illness","Krankheit","Maladie","Enfermedad","Malattia","Doença","Хвороба","病気","生病"],
+trip:["Wyjazd","Trip","Reise","Voyage","Viaje","Viaggio","Viagem","Поїздка","旅行","外出"],
+other:["Inne","Other","Sonstiges","Autre","Otro","Altro","Outro","Інше","その他","其他"],
+save:["Zapisz","Save","Speichern","Enregistrer","Guardar","Salva","Guardar","Зберегти","保存","保存"],
+invNew:["Wystawiono rachunek za posiłki","Meal bill issued","Essensrechnung erstellt","Facture des repas émise","Factura de comidas emitida","Emessa fattura pasti","Fatura das refeições emitida","Виставлено рахунок за харчування","給食費の請求書を発行しました","已开具餐费账单"],
+phNew:["Nowe zdjęcia z grupy","New group photos","Neue Gruppenfotos","Nouvelles photos du groupe","Nuevas fotos del grupo","Nuove foto del gruppo","Novas fotos do grupo","Нові фото групи","クラスの新しい写真","班级新照片"],
+payOk:["Płatność zaksięgowana","Payment booked","Zahlung verbucht","Paiement enregistré","Pago registrado","Pagamento registrato","Pagamento registado","Оплату зараховано","入金を確認しました","付款已入账"],
+markAbs:["Zgłoszono nieobecność","Absence reported","Abwesenheit gemeldet","Absence signalée","Ausencia avisada","Assenza segnalata","Falta comunicada","Повідомлено про відсутність","欠席を連絡しました","已报缺席"],
+weekend:["Weekend — placówka nieczynna.","Weekend — closed.","Wochenende — geschlossen.","Week-end — fermé.","Fin de semana — cerrado.","Fine settimana — chiuso.","Fim de semana — fechado.","Вихідні — заклад зачинено.","週末は休園です。","周末休园。"],
+remind:["Przypomnienie: termin płatności","Reminder: payment due","Erinnerung: Zahlung fällig","Rappel : paiement à échéance","Recordatorio: pago pendiente","Promemoria: pagamento in scadenza","Lembrete: pagamento a vencer","Нагадування: термін оплати","支払期限のお知らせ","提醒：缴费截止"],
+s_arr:["Przychodzenie, zabawy swobodne","Arrival, free play","Ankunft, Freispiel","Arrivée, jeu libre","Llegada, juego libre","Arrivo, gioco libero","Chegada, brincadeira livre","Прихід, вільна гра","登園・自由遊び","入园、自由活动"],
+s_les:["Zajęcia edukacyjne","Lesson","Unterricht","Activité éducative","Clase","Lezione","Aula","Заняття","授業","课程"],
+s_gar:["Ogródek lub spacer","Garden or walk","Garten oder Spaziergang","Jardin ou promenade","Jardín o paseo","Giardino o passeggiata","Jardim ou passeio","Двір або прогулянка","園庭・散歩","户外或散步"],
+s_rest:["Odpoczynek","Rest","Ruhezeit","Repos","Descanso","Riposo","Descanso","Відпочинок","休憩","午休"],
+s_pick:["Odbiór dzieci, zabawy","Pick-up, free play","Abholung, Freispiel","Départ, jeu libre","Recogida, juego libre","Uscita, gioco libero","Saída, brincadeira livre","Забирання дітей, гра","降園・自由遊び","离园、自由活动"],
+dash:["Pulpit","Dashboard","Übersicht","Tableau de bord","Panel","Cruscotto","Painel","Панель","ダッシュボード","概览"],
+admSub:["Wszystkie kampusy · dane na żywo z aplikacji rodziców i nauczycieli","All campuses · live data from the parent and teacher apps","Alle Standorte · Live-Daten aus Eltern- und Lehrer-App","Tous les campus · données en direct des applis parents et enseignants","Todos los campus · datos en vivo de las apps de familias y docentes","Tutti i campus · dati in tempo reale dalle app genitori e insegnanti","Todos os campus · dados ao vivo das apps de pais e professores","Усі кампуси · живі дані з застосунків батьків і вихователів","全キャンパス・保護者と先生のアプリからのリアルタイムデータ","所有校区 · 来自家长和老师应用的实时数据"],
+kids:["Dzieci","Children","Kinder","Enfants","Niños","Bambini","Crianças","Діти","園児・児童","学生"],
+parentsAcc:["Konta rodziców","Parent accounts","Elternkonten","Comptes parents","Cuentas de familias","Account genitori","Contas de pais","Акаунти батьків","保護者アカウント","家长账户"],
+staff:["Pracownicy","Staff","Personal","Personnel","Personal","Personale","Equipa","Працівники","職員","教职工"],
+mealsToday:["Obiady do zamówienia dziś","Lunches to order today","Mittagessen heute bestellen","Repas à commander aujourd'hui","Comidas a pedir hoy","Pasti da ordinare oggi","Almoços a encomendar hoje","Обідів замовити сьогодні","本日の給食発注数","今日需订午餐"],
+lunchNote:["Liczone automatycznie z obecności i zgłoszeń rodziców.","Counted automatically from attendance and parents' reports.","Automatisch aus Anwesenheit und Elternmeldungen berechnet.","Calculé automatiquement à partir des présences et des signalements.","Calculado automáticamente con la asistencia y los avisos de las familias.","Calcolato automaticamente da presenze e segnalazioni.","Calculado automaticamente a partir da presença e dos avisos dos pais.","Рахується автоматично з присутності та повідомлень батьків.","出欠と保護者の連絡から自動計算。","根据出勤和家长报告自动计算。"],
+schoolToday:["Obecność dziś według kampusów","Attendance today by campus","Anwesenheit heute nach Standort","Présence aujourd'hui par campus","Asistencia hoy por campus","Presenze oggi per campus","Presença hoje por campus","Присутність сьогодні за кампусами","本日のキャンパス別出欠","今日各校区出勤"],
+issued:["Naliczono","Billed","Berechnet","Facturé","Facturado","Fatturato","Faturado","Нараховано","請求額","应收"],
+collected:["Wpłacono","Collected","Eingegangen","Encaissé","Cobrado","Incassato","Recebido","Сплачено","入金額","已收"],
+overdue:["Zaległe","Overdue","Überfällig","En retard","Vencidos","Scaduti","Em atraso","Прострочено","延滞","逾期"],
+family:["Rodzina","Family","Familie","Famille","Familia","Famiglia","Família","Родина","家庭","家庭"],
+amount:["Kwota","Amount","Betrag","Montant","Importe","Importo","Valor","Сума","金額","金额"],
+remindAll:["Wyślij przypomnienia","Send reminders","Erinnerungen senden","Envoyer des rappels","Enviar recordatorios","Invia promemoria","Enviar lembretes","Надіслати нагадування","督促を送信","发送提醒"],
+reminded:["Przypomnienia wysłane","Reminders sent","Erinnerungen gesendet","Rappels envoyés","Recordatorios enviados","Promemoria inviati","Lembretes enviados","Нагадування надіслано","督促を送信しました","提醒已发送"],
+compose:["Nowe ogłoszenie","New announcement","Neue Mitteilung","Nouvelle annonce","Nuevo aviso","Nuovo avviso","Novo aviso","Нове оголошення","新しいお知らせ","新公告"],
+aud:["Odbiorcy","Audience","Empfänger","Destinataires","Destinatarios","Destinatari","Destinatários","Отримувачі","対象","接收人"],
+all:["Cała szkoła","Whole school","Ganze Schule","Toute l'école","Todo el colegio","Tutta la scuola","Toda a escola","Уся школа","全校","全校"],
+ttl:["Tytuł","Title","Titel","Titre","Título","Titolo","Título","Заголовок","件名","标题"],
+txt:["Treść","Message","Text","Message","Mensaje","Testo","Mensagem","Текст","本文","内容"],
+translate:["Przetłumacz na 10 języków","Translate into 10 languages","In 10 Sprachen übersetzen","Traduire en 10 langues","Traducir a 10 idiomas","Traduci in 10 lingue","Traduzir para 10 idiomas","Перекласти 10 мовами","10言語に翻訳","翻译成10种语言"],
+translating:["Tłumaczę…","Translating…","Übersetze…","Traduction…","Traduciendo…","Traduzione…","A traduzir…","Перекладаю…","翻訳中…","翻译中…"],
+preview:["Podgląd","Preview","Vorschau","Aperçu","Vista previa","Anteprima","Pré-visualização","Перегляд","プレビュー","预览"],
+noAI:["Automatyczne tłumaczenie niedostępne w tym podglądzie — ogłoszenie zostanie wysłane w oryginale.","Automatic translation isn't available in this view — the announcement will go out in the original.","Automatische Übersetzung ist hier nicht verfügbar — die Mitteilung wird im Original versendet.","La traduction automatique n'est pas disponible ici — l'annonce partira dans la langue d'origine.","La traducción automática no está disponible aquí: el aviso se enviará en el original.","La traduzione automatica non è disponibile qui: l'avviso verrà inviato in originale.","A tradução automática não está disponível aqui — o aviso será enviado no original.","Автоматичний переклад тут недоступний — оголошення надійде мовою оригіналу.","この画面では自動翻訳を利用できません。原文のまま送信されます。","此视图无法自动翻译——公告将以原文发送。"],
+annPosted:["Ogłoszenie opublikowane","Announcement published","Mitteilung veröffentlicht","Annonce publiée","Aviso publicado","Avviso pubblicato","Aviso publicado","Оголошення опубліковано","お知らせを公開しました","公告已发布"],
+sent:["Wysłane","Sent","Gesendet","Envoyées","Enviados","Inviati","Enviados","Надіслані","送信済み","已发送"],
+langsN:["języków","languages","Sprachen","langues","idiomas","lingue","idiomas","мов","言語","种语言"],
+tourBtn:["▶ Pilotaż krok po kroku","▶ Pilot walkthrough","▶ Pilot Schritt für Schritt","▶ Le pilote pas à pas","▶ Piloto paso a paso","▶ Pilota passo per passo","▶ Piloto passo a passo","▶ Пілот крок за кроком","▶ パイロットを順に見る","▶ 试点分步演示"],
+tourNext:["Dalej","Next","Weiter","Suivant","Siguiente","Avanti","Seguinte","Далі","次へ","下一步"],
+tourBack:["Wstecz","Back","Zurück","Retour","Atrás","Indietro","Voltar","Назад","戻る","上一步"],
+tourEnd:["Zakończ","Finish","Beenden","Terminer","Terminar","Fine","Terminar","Завершити","終了","结束"],
+step:["Krok","Step","Schritt","Étape","Paso","Passo","Passo","Крок","ステップ","步骤"],
+navPilot:["Pilotaż: grupy","Pilot: groups"],
+navReport:["Raport z pilotażu","Pilot report"],
+pilotT:["Pilotaż: grupy Sówki i Lisy","Pilot: Owls and Foxes groups"],
+pilotSub:["Kampus Karowa · start po podpisaniu umowy powierzenia danych","Karowa campus · starts once the data processing agreement is signed"],
+importCsv:["Wgraj listę z pliku CSV","Upload list from a CSV file"],
+csvHint:["Kolumny: dziecko, grupa, e-mail rodzica, język, zgoda na zdjęcia (tak/nie). Wystarczy eksport z Excela.","Columns: child, group, parent e-mail, language, photo consent (yes/no). An Excel export is enough."],
+sendInv:["Wyślij zaproszenia","Send invitations"],
+invSent:["Zaproszenia wysłane","Invitations sent"],
+activated:["Aktywne konta","Active accounts"],
+child:["Dziecko","Child"],
+pemail:["E-mail rodzica","Parent e-mail"],
+plang:["Język","Language"],
+consent:["Zgoda na zdjęcia","Photo consent"],
+yes:["tak","yes"],no:["nie","no"],
+noCons:["bez zgody na zdjęcia","no photo consent"],
+noConsWarn:["Na zdjęciach nie może być widać:","These children must not appear in photos:"],
+mailFrom:["Aplikacja przedszkola (pilotaż)","Kindergarten app (pilot)"],
+mailSubj:["Zaproszenie do aplikacji dla rodziców","Invitation to the parent app"],
+mailBody:["Dzień dobry! Przedszkole zaprasza do aplikacji dla rodziców grupy Sówki: obecność, plan dnia, jadłospis, zdjęcia i ogłoszenia. Logowanie bez hasła — link jest ważny 15 minut.","Hello! The kindergarten invites you to the parent app for the Owls group: attendance, daily plan, menu, photos and announcements. No password needed — the link is valid for 15 minutes."],
+mailBtn:["Zaloguj się","Sign in"],
+mailFoot:["Jeśli to nie Ty, zignoruj tę wiadomość.","If this wasn't you, ignore this message."],
+welT:["Witamy w aplikacji","Welcome to the app"],
+chooseLang:["Wybierz język aplikacji","Choose the app language"],
+yourChild:["Twoje dziecko","Your child"],
+consLine:["Zgoda na zdjęcia: tak. Zmiana — przez sekretariat.","Photo consent: yes. Changes go through the office."],
+notifOn:["Powiadomienia (nieobecność, zdjęcia, ogłoszenia)","Notifications (absence, photos, announcements)"],
+ready:["Gotowe","Done"],
+repT:["Pilotaż po 8 tygodniach: cele osiągnięte","Pilot after 8 weeks: targets met"],
+repSmp:["Przykładowe dane — tak będzie wyglądał raport dla dyrektora.","Sample data — this is how the director's report will look."],
+k1:["Aktywni rodzice (min. raz w tygodniu)","Active parents (at least weekly)"],
+k2:["Nieobecności zgłoszone w aplikacji","Absences reported in the app"],
+k3:["Czas nauczyciela dziennie","Teacher time per day"],
+k4:["Telefony i e-maile o nieobecności","Absence calls and e-mails"],
+k5:["Zbędnie zamówione obiady","Unneeded lunches ordered"],
+target:["Cel","Target"],result:["Wynik","Result"],
+weekly:["Aktywni rodzice tydzień po tygodniu","Active parents week by week"],
+wkN:["Tydz.","Week"],
+nextT:["Następny krok","Next step"]
+};
+const SCH=[["7.30","9.00","s_arr"],["9.00","9.30","br"],["9.30","10.15","s_les","am"],["10.15","11.15","s_gar"],["11.15","12.15","s_les","am"],["12.15","13.00","lu"],["13.00","14.30","s_rest"],["14.30","16.30","s_les","pm"],["16.30","17.00","sn"],["17.00","18.30","s_pick"]];
+const DAYLANG=[["EN","PL"],["ES","EN"],["PL","ES"],["PL","EN"],["EN","ES"]];
+const MENU=[
+{br:["Owsianka z jabłkiem i cynamonem, kakao","Oatmeal with apple and cinnamon, cocoa"],lu:["Zupa pomidorowa z ryżem; kurczak z warzywami, ziemniaki","Tomato soup with rice; chicken with vegetables, potatoes"],sn:["Jogurt naturalny z musem truskawkowym","Natural yogurt with strawberry mousse"],a:"1, 7, 9"},
+{br:["Pieczywo razowe, twarożek ze szczypiorkiem, ogórek","Wholegrain bread, cottage cheese with chives, cucumber"],lu:["Krupnik; makaron z sosem bolońskim","Barley soup; pasta bolognese"],sn:["Banan, wafle ryżowe","Banana, rice cakes"],a:"1, 7, 9"},
+{br:["Jajecznica, pieczywo, pomidor","Scrambled eggs, bread, tomato"],lu:["Zupa dyniowa; pulpety w sosie koperkowym, kasza","Pumpkin soup; meatballs in dill sauce, groats"],sn:["Kisiel, herbatniki","Fruit jelly, biscuits"],a:"1, 3, 7"},
+{br:["Płatki kukurydziane z mlekiem, gruszka","Corn flakes with milk, pear"],lu:["Rosół z makaronem; ryba w panierce, puree, marchewka","Broth with noodles; breaded fish, mash, carrot"],sn:["Placuszki z jabłkiem","Apple pancakes"],a:"1, 3, 4, 7"},
+{br:["Bułka, masło, szynka, papryka","Bread roll, butter, ham, pepper"],lu:["Zupa jarzynowa; naleśniki z serem","Vegetable soup; pancakes with cheese"],sn:["Sałatka owocowa","Fruit salad"],a:"1, 3, 7, 9"}];
+const KIDS=["Mark C.","Zofia K.","Leo M.","Hana T.","Antoni W.","Emma R.","Kenji S.","Julia P.","Oskar B.","Maya D.","Tymon L.","Sofía G."];
+const KLANG=["UK","PL","DE","JA","PL","EN","JA","PL","PL","FR","PL","ES"];
+const FOXES=[["Ida N.","PL"],["Louis F.","FR"],["Amelia W.","PL"],["Noah B.","EN"],["Lena S.","DE"],["Wei L.","ZH"],["Franek M.","PL"],["Olivia K.","EN"],["Mateo R.","ES"],["Zuzanna P.","PL"],["Yuki A.","JA"],["Igor D.","UK"]];
+const NOCONS={"Kenji S.":1,"Ida N.":1};
+const PILOT=KIDS.map((n,i)=>[n,"Sówki",KLANG[i]]).concat(FOXES.map(f=>[f[0],"Lisy",f[1]]));
+const mask=n=>{const p=n.toLowerCase().replace(/[^a-ząćęłńóśźżí ]/g,"").split(" ");return p[0].slice(0,2)+"•••@"+"gmail.com"};
+const TOUR=[
+{r:"admin",av:"pilot",t:["Dzień 0: sekretariat wgrywa listę dzieci","Day 0: the office uploads the list of children"],d:["Na start wystarczy plik z Excela: dzieci z 2 grup, e-maile rodziców, język i zgoda na zdjęcia. Dzieci bez zgody są od razu oznaczone.","An Excel export is all it takes: children from 2 groups, parent e-mails, language and photo consent. Children without consent are flagged straight away."],a:["Kliknij „Wyślij zaproszenia”.","Click “Send invitations”."]},
+{r:"parent",scr:"invite",t:["Rodzic dostaje e-mail","The parent gets an e-mail"],d:["Bez haseł i bez App Store: link logowania otwiera aplikację w telefonie. Można ją dodać do ekranu głównego jak zwykłą aplikację.","No passwords, no App Store: the sign-in link opens the app on the phone. It can be added to the home screen like any app."],a:["Kliknij „Zaloguj się”.","Click “Sign in”."]},
+{r:"parent",scr:"welcome",t:["Pierwsze uruchomienie","First launch"],d:["Rodzic wybiera jeden z 10 języków, widzi swoje dziecko i status zgody na zdjęcia, włącza powiadomienia.","The parent picks one of 10 languages, sees their child and photo-consent status, and turns on notifications."],a:["Wybierz język i kliknij „Gotowe”.","Pick a language and click “Done”."]},
+{r:"parent",tab:"today",t:["Zwykły poranek rodzica","A parent's normal morning"],d:["Plan dnia z bieżącymi zajęciami i językiem dnia, jadłospis, status opłaty za posiłki, ogłoszenia i zdjęcia.","Daily plan with the current activity and language of the day, menu, meal-fee status, announcements and photos."],a:["Przewiń ekran w telefonie.","Scroll the phone screen."]},
+{r:"parent",tab:"today",t:["Zgłoszenie nieobecności","Reporting an absence"],d:["Jedno dotknięcie zamiast telefonu do sekretariatu. Zgłoszenie do 8:00 odlicza posiłki z rachunku.","One tap instead of calling the office. Reporting by 8:00 deducts meals from the bill."],a:["Kliknij „Nie będzie”, wybierz powód i zapisz.","Click “Absent”, pick a reason and save."]},
+{r:"teacher",tab:"group",t:["Nauczyciel: obecność w grupie","Teacher: group attendance"],d:["Nieobecność Marka jest już na liście. Przyjście dziecka to jedno dotknięcie. Dzieci bez zgody na zdjęcia są oznaczone.","Mark's absence is already on the list. Check-in is one tap. Children without photo consent are flagged."],a:["Oznacz kilkoro dzieci jako „Przyszedł”.","Mark a few children as “Arrived”."]},
+{r:"teacher",tab:"photos",t:["Nauczyciel: zdjęcie dla rodziców","Teacher: a photo for parents"],d:["Zdjęcie widzą tylko rodzice tej grupy. Przy dodawaniu aplikacja przypomina, kogo nie wolno fotografować.","Only this group's parents see the photo. When adding one, the app reminds who must not be photographed."],a:["Kliknij „Dodaj zdjęcie” i opublikuj.","Click “Add photo” and publish."]},
+{r:"admin",av:"dash",t:["Sekretariat: obiady i ogłoszenia","Office: lunches and announcements"],d:["Liczba obiadów do zamówienia liczy się sama z obecności. Ogłoszenie pisane po polsku trafia do każdego rodzica w jego języku.","The lunch order counts itself from attendance. An announcement written in Polish reaches each parent in their language."],a:["Napisz ogłoszenie i kliknij „Przetłumacz na 10 języków”.","Write an announcement and click “Translate into 10 languages”."]},
+{r:"admin",av:"report",t:["Raport dla dyrektora po 8 tygodniach","Report for the director after 8 weeks"],d:["Pilotaż ocenia się liczbami ustalonymi na starcie: aktywność rodziców, zgłoszenia nieobecności, czas nauczycieli, telefony do sekretariatu.","The pilot is judged by numbers agreed at the start: parent activity, absence reports, teacher time, calls to the office."],a:["",""]},
+{r:"admin",av:"report",end:1,t:["Następny krok: decyzja","Next step: the decision"],d:["Po pilotażu: wdrożenie w całym przedszkolu i żłobku, potem moduły dla szkoły. Płatności online dochodzą przy pełnym wdrożeniu.","After the pilot: roll-out to the whole kindergarten and nursery, then modules for the school. Online payments come with the full roll-out."],a:["",""]}
+];
+const CAMP=[["Karowa","Przedszkole",168,8,5],["Styki","Żłobek · Przedszkole",142,7,4],["Aldony","Klasy 1–3",186,11,0],["Nobla","Klasy 4–8",206,13,0]];
+const FAM=[["Nowak (Zofia)",532,12],["Tanaka (Hana)",588,9],["García (Sofía)",476,5],["Müller (Leo)",560,3]];
+const RATE=28,MEALKIDS=310;
+const ANN0={id:"a0",aud:"all",d:"",tr:{
+pl:["Jasełka w piątek 18 grudnia","Zapraszamy rodziców na jasełka w piątek 18 grudnia o 16:00 na Kampusie Karowa. Dzieci wystąpią w trzech językach."],
+en:["Nativity play on Friday 18 December","Parents are invited to the nativity play on Friday 18 December at 16:00 at the Karowa campus. Children will perform in three languages."],
+de:["Krippenspiel am Freitag, 18. Dezember","Wir laden alle Eltern zum Krippenspiel am Freitag, 18. Dezember, um 16:00 Uhr auf dem Campus Karowa ein. Die Kinder treten in drei Sprachen auf."],
+fr:["Spectacle de Noël le vendredi 18 décembre","Les parents sont invités au spectacle de Noël le vendredi 18 décembre à 16h00 au campus Karowa. Les enfants joueront en trois langues."],
+es:["Función de Navidad el viernes 18 de diciembre","Invitamos a las familias a la función de Navidad el viernes 18 de diciembre a las 16:00 en el campus Karowa. Los niños actuarán en tres idiomas."],
+it:["Recita di Natale venerdì 18 dicembre","Invitiamo i genitori alla recita di Natale venerdì 18 dicembre alle 16:00 al campus Karowa. I bambini si esibiranno in tre lingue."],
+pt:["Teatro de Natal na sexta-feira, 18 de dezembro","Convidamos os pais para o teatro de Natal na sexta-feira, 18 de dezembro, às 16:00, no campus Karowa. As crianças vão atuar em três idiomas."],
+uk:["Різдвяна вистава в п'ятницю, 18 грудня","Запрошуємо батьків на різдвяну виставу в п'ятницю, 18 грудня, о 16:00 на кампусі Karowa. Діти виступатимуть трьома мовами."],
+ja:["12月18日（金）クリスマス発表会","12月18日（金）16:00より、Karowaキャンパスでクリスマス発表会を行います。子どもたちが3つの言語で発表します。"],
+zh:["12月18日（周五）圣诞演出","诚邀家长参加12月18日（周五）16:00在Karowa校区举行的圣诞演出。孩子们将用三种语言表演。"]}};
+
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now=new Date(),TODAY=key(now),HM=()=>{const d=new Date();return d.getHours()+":"+pad(d.getMinutes())};
+const mon=new Date(now);mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+const WEEK=[0,1,2,3,4].map(i=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+const isWeekend=now.getDay()===0||now.getDay()===6;
+const mKey=TODAY.slice(0,7);
+const prevM=key(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(0,7);
+
+const DEF={lang:"pl",role:"parent",tab:"today",sel:isWeekend?key(WEEK[0]):TODAY,att:{},paid:{[prevM]:true},checkin:{"Zofia K.":1,"Leo M.":1,"Hana T.":1,"Emma R.":1,"Kenji S.":1,"Julia P.":1,"Maya D.":1},absOthers:{"Oskar B.":1},
+photos:[{k:"paint",c:"Malujemy zimowy las / Painting a winter forest",d:TODAY},{k:"blocks",c:"Wieża z klocków / Block tower",d:TODAY},{k:"garden",c:"Spacer w ogródku / Garden walk",d:TODAY},{k:"music",c:"Muzyka po hiszpańsku / Music in Spanish",d:"old"}],
+notes:[{c:"var(--sky)",k:"phNew",w:"11:05"},{c:"var(--amber)",k:"invNew",w:"1.12"}],unread:2,ann:[],reminded:false,admView:"dash",screen:null,tour:-1,invited:0,activated:0,notifOn:true,v:3};
+let S;
+try{S=JSON.parse(localStorage.getItem("kgapp3")||"null")}catch(e){S=null}
+if(!S||S.v!==3)S=JSON.parse(JSON.stringify(DEF));
+if(!S.ann.length){const a=JSON.parse(JSON.stringify(ANN0));a.d=TODAY;S.ann=[a];S.notes.unshift({c:"var(--amber)",ann:"a0",w:"10:30"});S.unread++}
+const save=()=>{try{localStorage.setItem("kgapp3",JSON.stringify(S))}catch(e){}};
+const tt=a=>S.lang==="pl"?a[0]:a[1];
+const LI=()=>Math.max(0,LANGS.findIndex(l=>l[0]===S.lang));
+const LOC=()=>LANGS[LI()][2];
+const t=k=>{const a=D[k];return a?(a[LI()]||a[1]):k};
+const dish=a=>S.lang==="pl"?a[0]:a[1];
+const money=n=>new Intl.NumberFormat(LOC(),{style:"currency",currency:"PLN",maximumFractionDigits:0}).format(n);
+const num=n=>new Intl.NumberFormat(LOC()).format(n);
+const fDay=d=>new Intl.DateTimeFormat(LOC(),{weekday:"short",day:"numeric",month:"short"}).format(d);
+const fWd=d=>new Intl.DateTimeFormat(LOC(),{weekday:"short"}).format(d);
+const fMon=d=>new Intl.DateTimeFormat(LOC(),{month:"long"}).format(d);
+const annTr=a=>a.tr[S.lang]||a.tr.pl||a.tr[Object.keys(a.tr)[0]];
+
+function scene(k){
+ const P={paint:"#fde8b0",blocks:"#d9ecfb",garden:"#cfe9d6",music:"#f6dbe3",lunch:"#fff1d6"}[k]||"#e8eef6";
+ let s='<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="200" fill="'+P+'"/>';
+ if(k==="paint")s+='<rect x="40" y="30" width="120" height="100" rx="4" fill="#fff" stroke="#c9a26b" stroke-width="5"/><path d="M60 110 L80 70 L100 110Z M95 110 L115 60 L135 110Z" fill="#2f9e5b"/><circle cx="130" cy="55" r="10" fill="#F1B23C"/><path d="M60 140 L70 190 M140 140 L130 190 M100 130 V190" stroke="#c9a26b" stroke-width="6"/><circle cx="60" cy="80" r="3" fill="#fff"/><circle cx="85" cy="50" r="3" fill="#fff"/>';
+ else if(k==="blocks"){const c=["#E42518","#F1B23C","#2EA3F2","#16447A","#2f9e5b"];for(let i=0;i<7;i++)s+='<rect x="'+(70+(i%2)*8)+'" y="'+(170-i*21)+'" width="54" height="20" rx="3" fill="'+c[i%5]+'"/>';s+='<rect x="0" y="190" width="200" height="10" fill="#b98b5a"/><rect x="20" y="150" width="34" height="40" rx="3" fill="#F1B23C"/><rect x="140" y="160" width="40" height="30" rx="3" fill="#2EA3F2"/>'}
+ else if(k==="garden")s+='<circle cx="160" cy="40" r="18" fill="#F1B23C"/><rect x="0" y="140" width="200" height="60" fill="#8fcf8f"/><rect x="40" y="90" width="12" height="60" fill="#8a5a3b"/><circle cx="46" cy="80" r="32" fill="#2f9e5b"/><path d="M110 150 L150 95 L160 95 L160 150" fill="none" stroke="#E42518" stroke-width="7"/><path d="M150 95 L185 150" stroke="#2EA3F2" stroke-width="9"/><circle cx="95" cy="128" r="9" fill="#f2c9a0"/><rect x="88" y="137" width="14" height="18" rx="5" fill="#16447A"/>';
+ else if(k==="music"){s+='<rect x="30" y="120" width="140" height="50" rx="8" fill="#16447A"/>';for(let i=0;i<9;i++)s+='<rect x="'+(36+i*15)+'" y="126" width="12" height="38" fill="#fff"/>';s+='<path d="M70 40 V95 M70 40 L120 30 V85" stroke="#E42518" stroke-width="6" fill="none"/><ellipse cx="62" cy="96" rx="11" ry="8" fill="#E42518"/><ellipse cx="112" cy="86" rx="11" ry="8" fill="#E42518"/>'}
+ else s+='<circle cx="100" cy="110" r="70" fill="#fff"/><circle cx="100" cy="110" r="50" fill="#f6e3c0"/><circle cx="85" cy="100" r="16" fill="#E42518"/><rect x="100" y="95" width="26" height="30" rx="6" fill="#2f9e5b"/>';
+ return s+'</svg>';
+}
+const phImg=p=>p.src&&/^data:image\//.test(p.src)?'<img src="'+esc(p.src)+'" alt="">':scene(p.k);
+const ICON={today:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2"/>',menu:'<path d="M7 3v18M4 3v6a3 3 0 006 0V3M17 3c-2 2-3 5-3 8h3v10" fill="none" stroke="currentColor" stroke-width="2"/>',pay:'<rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',photos:'<rect x="3" y="5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="2" fill="currentColor"/><path d="M4 19l6-6 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2"/>',news:'<path d="M4 10v4h3l6 4V6L7 10zM16 9a4 4 0 010 6" fill="none" stroke="currentColor" stroke-width="2"/>',group:'<circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 15c3 0 6 1 6 5" fill="none" stroke="currentColor" stroke-width="2"/>'};
+
+const mins=s=>{const[a,b]=s.split(".").map(Number);return a*60+b};
+function monthDays(){const y=now.getFullYear(),m=now.getMonth();let n=0;for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const w=new Date(y,m,d).getDay();if(w&&w!==6)n++}return n}
+const absMonth=()=>Object.keys(S.att).filter(k=>k.startsWith(mKey)&&S.att[k].v==="n").length;
+const bill=()=>(monthDays()-absMonth())*RATE;
+const dueDate=()=>new Intl.DateTimeFormat(LOC(),{day:"numeric",month:"short"}).format(new Date(now.getFullYear(),now.getMonth(),10));
+const markAbsToday=()=>!!(S.att[TODAY]&&S.att[TODAY].v==="n");
+const grpLabel=()=>"Sówki · "+t("campus")+" Karowa";
+
+/* ---------- phone ---------- */
+function header(){
+ const ah=document.getElementById("ah");
+ if(S.role==="parent")ah.innerHTML='<div class="av">M</div><div><h2>Mark</h2><small>'+esc(grpLabel())+'</small></div><button class="bell" id="bell" aria-label="'+esc(t("notif"))+'"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4" fill="none" stroke="#fff" stroke-width="2"/></svg>'+(S.unread?'<i>'+S.unread+'</i>':'')+'</button>';
+ else ah.innerHTML='<div class="av" style="background:var(--red);color:#fff">AK</div><div><h2>Anna K.</h2><small>'+esc(grpLabel())+'</small></div>';
+}
+function nav(){
+ const tabs=S.role==="parent"?["today","menu","pay","photos","news"]:["group","photos","news"];
+ if(!tabs.includes(S.tab))S.tab=tabs[0];
+ const n=document.getElementById("tabs");n.style.gridTemplateColumns="repeat("+tabs.length+",minmax(0,1fr))";
+ n.innerHTML=tabs.map(k=>'<button data-tab="'+k+'"'+(S.tab===k?' aria-current="page"':'')+'><svg viewBox="0 0 24 24">'+ICON[k]+'</svg>'+esc(t(k))+'</button>').join("");
+}
+function mealCard(wi,d){const m=MENU[wi];return '<div class="c"><h3>'+esc(t("menu"))+'<small>'+esc(fDay(d))+'</small></h3><dl class="meal"><dt>'+esc(t("br"))+'</dt><dd>'+esc(dish(m.br))+'</dd><dt>'+esc(t("lu"))+'</dt><dd>'+esc(dish(m.lu))+'</dd><dt>'+esc(t("sn"))+'</dt><dd>'+esc(dish(m.sn))+'</dd></dl><p class="alg">'+esc(t("alg"))+': '+m.a+'</p></div>'}
+function payCard(short){
+ const p=S.paid[mKey];
+ let h='<div class="c"><h3>'+esc(t("bill"))+' · '+esc(fMon(now))+'<span class="st '+(p?'ok':'due')+'">'+esc(p?t("paid"):t("due")+' · '+t("until")+' '+dueDate())+'</span></h3><span class="amt">'+money(bill())+'</span>';
+ if(!p)h+='<button class="btn" data-act="pay">'+esc(t("payBtn"))+'</button>';
+ if(!short)h+='<div class="rows" style="margin-top:12px"><div><span>'+esc(t("days"))+'</span><span>'+monthDays()+'</span></div><div><span>'+esc(t("absD"))+'</span><span>−'+absMonth()+'</span></div><div><span>'+esc(t("rate"))+'</span><span>'+money(RATE)+'</span></div></div>';
+ return h+'</div>';
+}
+function annList(){return S.ann.map(a=>{const x=annTr(a);return '<div class="ann"><b>'+esc(x[0])+'</b><small>'+esc(a.aud==="all"?t("all"):a.aud)+' · '+esc(fDay(new Date(a.d+"T12:00")))+'</small><p>'+esc(x[1])+'</p></div>'}).join("")}
+function vToday(){
+ const sel=S.sel,a=S.att[sel],d=WEEK.find(x=>key(x)===sel)||WEEK[0],wi=(d.getDay()+6)%7;
+ let h='<div class="c"><h3>'+esc(t("att"))+'<small>'+esc(fDay(d))+'</small></h3><div class="week">'+WEEK.map(x=>{const k=key(x),v=S.att[k];return '<button class="dy'+(k===sel?' sel':'')+(v&&v.v==="n"?' ab':'')+(k<TODAY?' past':'')+'" data-day="'+k+'">'+esc(fWd(x))+'<b>'+x.getDate()+'</b></button>'}).join("")+'</div>';
+ const dis=sel<TODAY?' disabled':'';
+ h+='<div class="att"><button class="'+(!a||a.v==="y"?'on y':'')+'" data-att="y"'+dis+'>✓ '+esc(t("will"))+'</button><button class="'+(a&&a.v==="n"?'on n':'')+'" data-att="n"'+dis+'>✕ '+esc(t("wont"))+'</button></div>';
+ h+='<p class="hint">'+(a&&a.v==="n"?'<b style="color:var(--red)">'+esc(t("absNote"))+' (−'+money(RATE)+')</b>'+(a.r?' · '+esc(a.r):''):esc(t("cut")))+'</p></div>';
+ if(isWeekend&&sel===TODAY)h+='<div class="c">'+esc(t("weekend"))+'</div>';
+ const nm=now.getHours()*60+now.getMinutes(),live=sel===TODAY,lg=DAYLANG[wi];
+ h+='<div class="c"><h3>'+esc(t("plan"))+'<small>'+esc(t("lot"))+': '+lg[0]+' / '+lg[1]+'</small></h3><ol class="sch">'+SCH.map(r=>{const s=mins(r[0]),e=mins(r[1]);const cls=live&&nm>=s&&nm<e?"now":live&&nm>=e?"done":"";return '<li class="'+cls+'"><time>'+r[0]+'–'+r[1]+'</time><span>'+esc(t(r[2]))+(r[3]?'<span class="lang">'+(r[3]==="am"?lg[0]:lg[1])+'</span>':'')+(cls==="now"?' <b style="color:var(--red)">· '+esc(t("now"))+'</b>':'')+'</span></li>'}).join("")+'</ol></div>';
+ h+=mealCard(wi,d)+payCard(true);
+ if(S.ann[0]){const x=annTr(S.ann[0]);h+='<div class="c"><h3>'+esc(t("news"))+'</h3><div class="ann" style="margin:0"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div></div>'}
+ const ph=S.photos.filter(p=>p.d===TODAY).slice(0,2);
+ if(ph.length)h+='<div class="c"><h3>'+esc(t("photos"))+'<small>'+esc(t("today"))+'</small></h3><div class="gal">'+ph.map(p=>'<button class="ph" data-ph="'+S.photos.indexOf(p)+'">'+phImg(p)+'<span>'+esc(p.c)+'</span></button>').join("")+'</div></div>';
+ return h;
+}
+const vMenu=()=>WEEK.map((d,i)=>mealCard(i,d)).join("");
+function vPay(){const m1=new Date(now.getFullYear(),now.getMonth()-1,1),m2=new Date(now.getFullYear(),now.getMonth()-2,1);return payCard(false)+'<div class="c"><h3>'+esc(t("hist"))+'</h3><div class="rows"><div><span>'+esc(t("bill"))+' · '+esc(fMon(m1))+'</span><span><span class="st ok">'+esc(t("paid"))+'</span> '+money(532)+'</span></div><div><span>'+esc(t("bill"))+' · '+esc(fMon(m2))+'</span><span><span class="st ok">'+esc(t("paid"))+'</span> '+money(588)+'</span></div></div></div>'}
+function vPhotos(){
+ const td=S.photos.filter(p=>p.d===TODAY),old=S.photos.filter(p=>p.d!==TODAY);
+ const g=list=>'<div class="gal">'+list.map(p=>'<button class="ph" data-ph="'+S.photos.indexOf(p)+'">'+phImg(p)+'<span>'+esc(p.c)+'</span></button>').join("")+'</div>';
+ let h=S.role==="teacher"?'<button class="btn alt" data-act="add" style="margin:0 0 12px">+ '+esc(t("addPh"))+'</button>':'';
+ h+='<div class="c"><h3>'+esc(t("today"))+'</h3>'+(td.length?g(td):'<p class="hint">'+esc(t("noPh"))+'</p>')+'</div>';
+ if(old.length)h+='<div class="c"><h3>'+esc(t("earlier"))+'</h3>'+g(old)+'</div>';
+ return h;
+}
+const vNews=()=>'<div class="c">'+annList()+'</div>';
+function groupState(){return KIDS.map(n=>({n,ab:n==="Mark C."?markAbsToday():!!S.absOthers[n],inn:!!S.checkin[n]}))}
+function vGroup(){
+ const st=groupState(),p=st.filter(x=>x.inn&&!x.ab).length,a=st.filter(x=>x.ab).length;
+ return '<div class="sum"><div><b style="color:var(--green)">'+p+'</b>'+esc(t("present"))+'</div><div><b style="color:var(--red)">'+a+'</b>'+esc(t("absent"))+'</div><div><b>'+(KIDS.length-p-a)+'</b>'+esc(t("waiting"))+'</div></div><div class="c"><h3>'+esc(t("att"))+'<small>'+esc(fDay(now))+'</small></h3>'+st.map(x=>'<div class="kid"><div class="av">'+esc(x.n.slice(0,1))+'</div><span><b>'+esc(x.n)+'</b>'+(NOCONS[x.n]?'<br><span class="badge no">'+esc(t("noCons"))+'</span>':'')+'</span>'+(x.ab?'<span class="abs">'+esc(t("wont"))+'</span>':'<button class="'+(x.inn?'in':'')+'" data-kid="'+esc(x.n)+'">'+esc(x.inn?t("isIn"):t("checkin"))+'</button>')+'</div>').join("")+'</div>';
+}
+
+/* ---------- admin ---------- */
+function campusData(){
+ const g=groupState(),grpAbs=g.filter(x=>x.ab).length,grpWait=g.filter(x=>!x.ab&&!x.inn).length;
+ return CAMP.map((c,i)=>{let abs=c[3],wait=c[4];if(i===0){abs+=grpAbs;wait+=grpWait}if(isWeekend){abs=c[2];wait=0}return{name:c[0],lvl:c[1],tot:c[2],abs,wait,pres:c[2]-abs-wait}});
+}
+let draft={t:"",b:"",aud:"all",tr:null,view:"pl",busy:false,err:""};
+function vDash(){
+ const cd=campusData(),tot=cd.reduce((s,c)=>s+c.tot,0),abs=cd.reduce((s,c)=>s+c.abs,0),lunch=tot-abs;
+ const issued=MEALKIDS*monthDays()*RATE-absMonth()*RATE-37*RATE;
+ const fam=FAM.slice();if(!S.paid[mKey])fam.unshift(["C. (Mark)",bill(),0]);
+ const due=fam.reduce((s,f)=>s+f[1],0),coll=Math.round(issued*.71)+(S.paid[mKey]?bill():0);
+ let h='<h1>'+esc(t("dash"))+'</h1><p class="sub">'+esc(t("admSub"))+' · '+esc(fDay(now))+'</p>';
+ h+='<div class="kpi"><div class="hl"><small>'+esc(t("mealsToday"))+'</small><b>'+num(lunch)+'</b><small>'+esc(t("lunchNote"))+'</small></div><div><small>'+esc(t("kids"))+'</small><b>'+num(tot)+'</b></div><div><small>'+esc(t("parentsAcc"))+'</small><b>'+num(1184)+'</b></div><div><small>'+esc(t("staff"))+'</small><b>'+num(96)+'</b></div></div>';
+ h+='<div class="g2"><div class="panel"><h2>'+esc(t("schoolToday"))+'<small>'+num(tot-abs)+' / '+num(tot)+'</small></h2>'+cd.map(c=>'<div class="cr"><span class="lb"><b>'+esc(c.name)+'</b><small>'+esc(c.lvl)+'</small></span><span class="bar"><i style="width:'+(c.pres/c.tot*100)+'%;background:var(--green)"></i><i style="width:'+(c.wait/c.tot*100)+'%;background:var(--amber)"></i><i style="width:'+(c.abs/c.tot*100)+'%;background:var(--red)"></i></span><span class="n">'+num(c.pres)+' · <span style="color:var(--red)">'+num(c.abs)+'</span></span></div>').join("")+'<div class="leg"><span><i style="background:var(--green)"></i>'+esc(t("present"))+'</span><span><i style="background:var(--amber)"></i>'+esc(t("waiting"))+'</span><span><i style="background:var(--red)"></i>'+esc(t("absent"))+'</span></div></div>';
+ h+='<div class="panel"><h2>'+esc(t("bill"))+' · '+esc(fMon(now))+'</h2><div class="rows"><div><span>'+esc(t("issued"))+'</span><span>'+money(issued)+'</span></div><div><span>'+esc(t("collected"))+'</span><span>'+money(coll)+'</span></div><div><span style="color:var(--red);font-weight:700">'+esc(t("overdue"))+'</span><span style="color:var(--red);font-weight:700">'+money(due)+'</span></div></div><div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>'+esc(t("family"))+'</th><th class="r">'+esc(t("amount"))+'</th></tr></thead><tbody>'+fam.map(f=>'<tr><td>'+esc(f[0])+'</td><td class="r">'+money(f[1])+'</td></tr>').join("")+'</tbody></table></div><button class="btn" data-act="remind"'+(S.reminded?' disabled':'')+'>'+esc(S.reminded?t("reminded")+' ✓':t("remindAll"))+'</button></div></div>';
+ h+='<div class="g2"><div class="panel"><h2>'+esc(t("compose"))+'</h2><div class="row2"><div><label class="fl" for="a-t">'+esc(t("ttl"))+'</label><input type="text" id="a-t" value="'+esc(draft.t)+'"></div><div><label class="fl" for="a-aud">'+esc(t("aud"))+'</label><select class="f" id="a-aud"><option value="all"'+(draft.aud==="all"?" selected":"")+'>'+esc(t("all"))+'</option><option value="Kampus Karowa"'+(draft.aud==="Kampus Karowa"?" selected":"")+'>'+esc(t("campus"))+' Karowa</option><option value="Sówki"'+(draft.aud==="Sówki"?" selected":"")+'>'+esc(t("group"))+' Sówki</option></select></div></div><label class="fl" for="a-b">'+esc(t("txt"))+'</label><textarea id="a-b">'+esc(draft.b)+'</textarea>';
+ h+='<button class="btn alt" data-act="tr"'+(draft.busy?' disabled':'')+'>'+esc(draft.busy?t("translating"):t("translate"))+'</button>';
+ if(draft.err)h+='<p class="hint">'+esc(draft.err)+'</p>';
+ if(draft.tr){const x=draft.tr[draft.view]||["",""];h+='<div class="chips">'+LANGS.map(l=>'<button data-view="'+l[0]+'" aria-pressed="'+(draft.view===l[0])+'">'+esc(l[1])+'</button>').join("")+'</div><div class="prev"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}
+ h+='<button class="btn" data-act="post-ann">'+esc(t("publish"))+'</button></div>';
+ h+='<div class="panel"><h2>'+esc(t("sent"))+'<small>'+S.ann.length+'</small></h2>'+S.ann.map(a=>{const x=annTr(a);return '<div class="ann"><b>'+esc(x[0])+'</b><small>'+esc(a.aud==="all"?t("all"):a.aud)+' · '+Object.keys(a.tr).length+' '+esc(t("langsN"))+'</small><p>'+esc(x[1])+'</p></div>'}).join("")+'</div></div>';
+ return h;
+}
+
+function vAdmin(){
+ const nav='<div class="anav" role="group">'+[["dash",t("dash")],["pilot",t("navPilot")],["report",t("navReport")]].map(v=>'<button data-av="'+v[0]+'" aria-pressed="'+(S.admView===v[0])+'">'+esc(v[1])+'</button>').join("")+'</div>';
+ return nav+(S.admView==="pilot"?vImport():S.admView==="report"?vReport():vDash());
+}
+function vImport(){
+ const pil=PILOT.length,act=Math.min(S.activated,pil);
+ let h='<h1>'+esc(t("pilotT"))+'</h1><p class="sub">'+esc(t("pilotSub"))+'</p>';
+ h+='<div class="kpi"><div class="hl"><small>'+esc(t("kids"))+'</small><b>'+pil+'</b></div><div><small>'+esc(t("invSent"))+'</small><b>'+S.invited+'</b></div><div><small>'+esc(t("activated"))+'</small><b>'+act+' / '+pil+'</b></div><div><small>'+esc(t("noCons"))+'</small><b style="color:var(--red)">'+Object.keys(NOCONS).length+'</b></div></div>';
+ h+='<div class="panel"><h2>'+esc(t("importCsv"))+'<small>'+esc(t("csvHint"))+'</small></h2><div style="overflow-x:auto"><table><thead><tr><th>'+esc(t("child"))+'</th><th>'+esc(t("group"))+'</th><th>'+esc(t("pemail"))+'</th><th>'+esc(t("plang"))+'</th><th>'+esc(t("consent"))+'</th></tr></thead><tbody>'+PILOT.map(p=>'<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td><td>'+esc(mask(p[0]))+'</td><td>'+esc(p[2])+'</td><td>'+(NOCONS[p[0]]?'<span class="badge no">'+esc(t("no"))+'</span>':'<span class="badge ok">'+esc(t("yes"))+'</span>')+'</td></tr>').join("")+'</tbody></table></div>';
+ h+='<button class="btn" data-act="invite"'+(S.invited?' disabled':'')+'>'+esc(S.invited?t("invSent")+' ✓ ('+S.invited+')':t("sendInv")+' ('+pil+')')+'</button></div>';
+ return h;
+}
+function vReport(){
+ const W=[42,58,66,71,77,82,85,88];
+ const K=[["k1","≥ 70%","88%"],["k2","≥ 60%","74%"],["k3","≤ 10 min","7 min"],["k4","−50%","−62%"],["k5","−50%","−71%"]];
+ let h='<h1>'+esc(t("repT"))+'</h1><p class="smp">'+esc(t("repSmp"))+'</p>';
+ h+='<div class="kpi">'+K.slice(0,4).map((k,i)=>'<div'+(i===0?' class="hl"':'')+'><small>'+esc(t(k[0]))+'</small><b>'+esc(k[2])+'</b><small>'+esc(t("target"))+' '+esc(k[1])+'</small></div>').join("")+'</div>';
+ h+='<div class="g2"><div class="panel"><h2>'+esc(t("weekly"))+'</h2>'+W.map((v,i)=>'<div class="wk"><span>'+esc(t("wkN"))+' '+(i+1)+'</span><span class="bar"><i style="width:'+v+'%"></i></span><span>'+v+'%</span></div>').join("")+'</div>';
+ h+='<div class="panel"><h2>'+esc(t("target"))+' / '+esc(t("result"))+'</h2><div style="overflow-x:auto"><table><thead><tr><th></th><th class="r">'+esc(t("target"))+'</th><th class="r">'+esc(t("result"))+'</th></tr></thead><tbody>'+K.map(k=>'<tr><td>'+esc(t(k[0]))+'</td><td class="r">'+esc(k[1])+'</td><td class="r"><b style="color:var(--green)">'+esc(k[2])+' ✓</b></td></tr>').join("")+'</tbody></table></div></div></div>';
+ return h;
+}
+function vInvite(){
+ return '<div class="mail"><div class="mh"><b>'+esc(t("mailSubj"))+'</b>'+esc(t("mailFrom"))+' · '+esc(HM())+'</div><div class="mb"><p style="margin-top:0">'+esc(t("mailBody"))+'</p><button class="btn" data-act="magic">'+esc(t("mailBtn"))+'</button><p class="hint">'+esc(t("mailFoot"))+'</p></div></div>';
+}
+function vWelcome(){
+ return '<div class="c"><h3>'+esc(t("chooseLang"))+'</h3><div class="lgrid">'+LANGS.map(l=>'<button data-wl="'+l[0]+'" aria-pressed="'+(S.lang===l[0])+'">'+esc(l[1])+'</button>').join("")+'</div></div><div class="c"><h3>'+esc(t("yourChild"))+'</h3><div class="kid" style="border:0"><div class="av">M</div><span><b>Mark C.</b><br><small>'+esc(grpLabel())+'</small></span><span class="badge ok">✓</span></div><p class="hint">'+esc(t("consLine"))+'</p></div><div class="c sw"><span>'+esc(t("notifOn"))+'</span><button data-act="notif" aria-pressed="'+S.notifOn+'">'+(S.notifOn?"ON":"OFF")+'</button></div><button class="btn alt" data-act="welcome-done">'+esc(t("ready"))+'</button>';
+}
+function applyStep(){
+ const s=TOUR[S.tour];if(!s)return;
+ S.role=s.r;close();
+ if(s.r==="admin")S.admView=s.av;
+ else{S.screen=s.scr||null;S.tab=s.tab||(s.r==="parent"?"today":"group")}
+}
+function goStep(i){if(i<0||i>=TOUR.length)return;S.tour=i;applyStep();render();window.scrollTo(0,0);const b=document.getElementById("body");if(b)b.scrollTop=0}
+function renderTour(){
+ const el=document.getElementById("tour");document.body.classList.toggle("touring",S.tour>=0);
+ if(S.tour<0){el.hidden=true;return}
+ const s=TOUR[S.tour],n=TOUR.length,a=tt(s.a);
+ el.hidden=false;
+ el.innerHTML='<div class="k"><span>'+esc(t("step"))+' '+(S.tour+1)+' / '+n+'</span><button data-tour="x" aria-label="×">×</button></div><div class="bar"><i style="width:'+((S.tour+1)/n*100)+'%"></i></div><h3>'+esc(tt(s.t))+'</h3><p>'+esc(tt(s.d))+'</p>'+(a?'<p class="do">→ '+esc(a)+'</p>':'')+'<div class="nav"><button data-tour="back"'+(S.tour===0?' disabled':'')+'>'+esc(t("tourBack"))+'</button><button class="nx" data-tour="'+(s.end?"x":"next")+'">'+esc(s.end?t("tourEnd"):t("tourNext"))+'</button></div>';
+}
+
+/* ---------- render ---------- */
+const sel=document.getElementById("lang");
+sel.innerHTML=LANGS.map(l=>'<option value="'+l[0]+'">'+l[1]+'</option>').join("");
+function render(){
+ sel.value=S.lang;document.documentElement.lang=S.lang;
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+ ["parent","teacher","admin"].forEach(r=>document.getElementById("r-"+r).setAttribute("aria-pressed",S.role===r));
+ const adm=S.role==="admin";
+ document.getElementById("appview").style.display=adm?"none":"";
+ document.getElementById("adm").style.display=adm?"block":"none";
+ document.getElementById("tourBtn").style.display=S.tour>=0?"none":"";
+ renderTour();
+ if(adm){document.getElementById("adm").innerHTML=vAdmin();save();return}
+ if(S.role!=="parent")S.screen=null;
+ if(S.screen){
+  document.getElementById("ah").innerHTML=S.screen==="invite"?'<div class="av" style="background:#fff">✉</div><div><h2>'+esc(t("mailSubj"))+'</h2><small>Mail</small></div>':'<div class="av">M</div><div><h2>'+esc(t("welT"))+'</h2><small>'+esc(grpLabel())+'</small></div>';
+  document.getElementById("tabs").innerHTML="";
+  document.getElementById("body").innerHTML=S.screen==="invite"?vInvite():vWelcome();
+  document.getElementById("clock").textContent=HM();save();return;
+ }
+ header();nav();
+ document.getElementById("body").innerHTML={today:vToday,menu:vMenu,pay:vPay,photos:vPhotos,news:vNews,group:vGroup}[S.tab]();
+ document.getElementById("clock").textContent=HM();
+ save();
+}
+const sheet=document.getElementById("sheet"),pn=document.getElementById("pn");
+function open(h){pn.innerHTML='<button class="x" data-act="close" aria-label="×">×</button>'+h;sheet.classList.add("open")}
+function close(){sheet.classList.remove("open")}
+function toast(m){const e=document.getElementById(S.role==="admin"?"atoast":"toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+function note(c,k){S.notes.unshift({c,k,w:HM()});S.unread++}
+function openNotes(){
+ S.unread=0;render();
+ const items=(S.paid[mKey]?[]:[{c:"var(--red)",k:"remind",w:dueDate()}]).concat(S.notes).slice(0,10);
+ open('<h3>'+esc(t("notif"))+'</h3>'+items.map(n=>{let txt=n.k?t(n.k):"";if(n.ann){const a=S.ann.find(x=>x.id===n.ann);txt=a?annTr(a)[0]:""}return '<div class="nt"><i style="background:'+n.c+'"></i><span>'+esc(txt)+'<small>'+esc(n.w)+'</small></span></div>'}).join(""));
+}
+let pending=null,SAMPLE=null;
+try{if(window.claude&&window.claude.use)window.claude.use("sample").then(s=>{SAMPLE=s}).catch(()=>{})}catch(e){}
+
+async function translateDraft(){
+ draft.t=document.getElementById("a-t").value.trim();draft.b=document.getElementById("a-b").value.trim();draft.aud=document.getElementById("a-aud").value;
+ if(!draft.t&&!draft.b)return;
+ if(!SAMPLE){draft.err=t("noAI");draft.tr=null;render();return}
+ draft.busy=true;draft.err="";render();
+ const prompt='Translate this kindergarten/school announcement for parents into exactly these languages: pl (Polish), en (English), de (German), fr (French), es (Spanish), it (Italian), pt (European Portuguese), uk (Ukrainian), ja (Japanese), zh (Simplified Chinese). Keep names, dates, times and place names unchanged. Warm, clear, natural tone. Reply with ONLY a JSON object, no prose: {"pl":["title","body"],"en":["title","body"],...} with all 10 keys.\n\nTitle: '+draft.t+'\nBody: '+draft.b;
+ try{
+  let r;
+  try{r=await SAMPLE.json(prompt)}catch(e){if(e&&e.code)throw e;const x=await SAMPLE(prompt);const m=(x.text||"").match(/\{[\s\S]*\}/);r=m?JSON.parse(m[0]):null}
+  const out={};LANGS.forEach(l=>{const v=r&&r[l[0]];out[l[0]]=Array.isArray(v)&&typeof v[0]==="string"&&typeof v[1]==="string"?[v[0],v[1]]:[draft.t,draft.b]});
+  draft.tr=out;draft.view=S.lang;
+ }catch(e){draft.err=e&&e.code==="not_granted"?t("noAI"):(e&&e.message?String(e.message):t("noAI"));draft.tr=null}
+ draft.busy=false;render();
+}
+function postAnn(){
+ draft.t=document.getElementById("a-t").value.trim();draft.b=document.getElementById("a-b").value.trim();draft.aud=document.getElementById("a-aud").value;
+ if(!draft.t&&!draft.b)return;
+ const id="a"+Date.now(),tr=draft.tr||{[S.lang]:[draft.t,draft.b]};
+ S.ann.unshift({id,aud:draft.aud,d:TODAY,tr});S.notes.unshift({c:"var(--amber)",ann:id,w:HM()});S.unread++;
+ draft={t:"",b:"",aud:"all",tr:null,view:S.lang,busy:false,err:""};render();toast(t("annPosted"));
+}
+
+sel.addEventListener("change",()=>{S.lang=sel.value;draft.view=S.lang;render()});
+document.addEventListener("input",e=>{if(e.target.id==="a-t")draft.t=e.target.value;if(e.target.id==="a-b")draft.b=e.target.value;if(e.target.id==="a-aud")draft.aud=e.target.value});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="tourBtn"){try{location.hash="pilot"}catch(x){}goStep(0);return}
+ if(b.dataset.tour){if(b.dataset.tour==="next")goStep(S.tour+1);else if(b.dataset.tour==="back")goStep(S.tour-1);else{S.tour=-1;S.screen=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}render()}return}
+ if(b.dataset.av){S.admView=b.dataset.av;render();return}
+ if(b.dataset.act==="invite"){S.invited=PILOT.length;S.activated=Math.max(S.activated,0);render();toast(t("invSent")+" ("+PILOT.length+")");return}
+ if(b.dataset.act==="magic"){S.screen="welcome";if(S.tour===1)S.tour=2;render();return}
+ if(b.dataset.wl){S.lang=b.dataset.wl;render();return}
+ if(b.dataset.act==="notif"){S.notifOn=!S.notifOn;render();return}
+ if(b.dataset.act==="welcome-done"){S.screen=null;S.tab="today";S.activated=Math.max(S.activated,1);if(!S.invited)S.invited=PILOT.length;if(S.tour===2)S.tour=3;render();return}
+ if(b.id&&b.id.startsWith("r-")){S.role=b.id.slice(2);S.tab=S.role==="parent"?"today":"group";close();render();window.scrollTo(0,0);return}
+ if(b.id==="bell"){openNotes();return}
+ if(b.dataset.tab){S.tab=b.dataset.tab;render();document.getElementById("body").scrollTop=0;return}
+ if(b.dataset.day){S.sel=b.dataset.day;render();return}
+ if(b.dataset.att==="y"){delete S.att[S.sel];render();return}
+ if(b.dataset.att==="n"){open('<h3>'+esc(t("wont"))+' · '+esc(fDay(new Date(S.sel+"T12:00")))+'</h3><div class="att" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+["sick","trip","other"].map(r=>'<button data-reason="'+r+'">'+esc(t(r))+'</button>').join("")+'</div><label class="fl" for="rs">'+esc(t("reason"))+'</label><input type="text" id="rs"><button class="btn" data-act="abs">'+esc(t("save"))+'</button>');return}
+ if(b.dataset.reason){document.getElementById("rs").value=t(b.dataset.reason);return}
+ if(b.dataset.act==="abs"){S.att[S.sel]={v:"n",r:document.getElementById("rs").value.trim()};if(S.sel===TODAY)note("var(--red)","markAbs");close();render();return}
+ if(b.dataset.act==="close"){close();return}
+ if(b.dataset.act==="pay"){open('<h3>'+esc(t("payBtn"))+' · '+money(bill())+'</h3><label class="fl" for="bk">'+esc(t("blik"))+'</label><input type="text" id="bk" inputmode="numeric" maxlength="7" placeholder="000 000"><p class="hint">'+esc(t("blikH"))+'</p><button class="btn" data-act="payok">'+esc(t("confirm"))+'</button>');return}
+ if(b.dataset.act==="payok"){const v=document.getElementById("bk");if(!/^\d{6}$/.test(v.value.replace(/\s/g,""))){v.focus();return}S.paid[mKey]=true;note("var(--green)","payOk");close();render();toast(t("okPaid"));return}
+ if(b.dataset.ph){const p=S.photos[+b.dataset.ph];open('<div class="big">'+phImg(p)+'</div><b>'+esc(p.c)+'</b>');return}
+ if(b.dataset.kid){const n=b.dataset.kid;if(S.checkin[n])delete S.checkin[n];else S.checkin[n]=1;render();return}
+ if(b.dataset.act==="add"){pending=null;open('<h3>'+esc(t("addPh"))+'</h3><p class="hint" style="color:var(--red);font-weight:700">'+esc(t("noConsWarn"))+' '+esc(Object.keys(NOCONS).filter(n=>KIDS.includes(n)).join(", "))+'</p><label class="fl" for="fi">'+esc(t("pick"))+'</label><input type="file" id="fi" accept="image/*"><button class="btn alt" data-act="smp" style="background:var(--amber);color:#16447A">'+esc(t("sample"))+'</button><label class="fl" for="cp">'+esc(t("caption"))+'</label><input type="text" id="cp"><button class="btn" data-act="post">'+esc(t("publish"))+'</button>');
+  document.getElementById("fi").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,800/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);pending={src:c.toDataURL("image/jpeg",.8)};URL.revokeObjectURL(u)};img.src=u};return}
+ if(b.dataset.act==="smp"){pending={k:"lunch"};const c=document.getElementById("cp");if(!c.value)c.value=S.lang==="pl"?"Wspólny obiad":"Lunch together";b.textContent="✓";return}
+ if(b.dataset.act==="post"){if(!pending)pending={k:"lunch"};const c=document.getElementById("cp").value.trim()||"—";S.photos.unshift(Object.assign(pending,{c,d:TODAY}));note("var(--sky)","phNew");close();render();toast(t("posted"));return}
+ if(b.dataset.act==="remind"){S.reminded=true;if(!S.paid[mKey])note("var(--red)","remind");render();toast(t("reminded"));return}
+ if(b.dataset.act==="tr"){translateDraft();return}
+ if(b.dataset.view){draft.view=b.dataset.view;render();return}
+ if(b.dataset.act==="post-ann"){postAnn();return}
+});
+sheet.addEventListener("click",e=>{if(e.target===sheet)close()});
+function fromHash(){if(location.hash==="#pilot"&&S.tour<0){S.tour=0;applyStep()}}
+window.addEventListener("hashchange",()=>{fromHash();render()});
+fromHash();
+render();
+}
+</script>
+</body>
+</html>
