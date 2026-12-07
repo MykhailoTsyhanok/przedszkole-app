@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Przedszkole app prototyp</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16447A">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Przedszkole">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -694,6 +702,7 @@ function fromHash(){if(location.hash==="#pilot"&&S.tour<0){S.tour=0;applyStep()}
 window.addEventListener("hashchange",()=>{fromHash();render()});
 fromHash();
 render();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(x){}
 }
 </script>
 </body>
